@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpamGuard - Email Spam Detector</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="bg-decoration"></div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="container header-inner">
+        <div class="logo">
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span>SpamGuard</span>
+        </div>
+        <nav class="nav">
+          <a href="#analyze" class="nav-link">Analyze</a>
+          <a href="#features" class="nav-link">Features</a>
+          <a href="#samples" class="nav-link">Samples</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-title">
+          Is Your Email <span class="gradient-text">Spam or Safe?</span>
+        </h1>
+        <p class="hero-subtitle">
+          Paste your entire email below and get an instant spam analysis with a
+          detailed breakdown of detected risks.
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Analyzer -->
+    <section id="analyze" class="analyze-section">
+      <div class="container">
+        <div class="analyzer-card">
+          <!-- Tabs -->
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="input">Enter Email</button>
+            <button class="tab-btn" data-tab="result">Results</button>
+            <button class="tab-btn" data-tab="howto">How to Use</button>
+          </div>
+
+          <!-- Tab 1: Input -->
+          <div class="tab-content" id="tab-input">
+            <form id="spamForm">
+              <div class="field full-email-field">
+                <label for="fullEmail">
+                  Paste Full Email
+                  <span class="counter" id="emailCounter">0 chars</span>
+                </label>
+                <textarea
+                  id="fullEmail"
+                  rows="10"
+                  placeholder="Paste the complete email here (including Subject line)...&#10;&#10;Example:&#10;Subject: CONGRATULATIONS! You Won $5,000,000!&#10;&#10;Dear Friend,&#10;&#10;We are pleased to inform you that your email address has won $5,000,000 in our international lottery. Click here to claim your prize immediately!&#10;&#10;Act now before it expires!"
+                ></textarea>
+                <p class="field-hint">
+                  We'll auto-detect the subject and body from your pasted email
+                </p>
+              </div>
+
+              <div class="divider"><span>OR enter manually</span></div>
+
+              <div class="field">
+                <label for="subject">Subject</label>
+                <input
+                  type="text"
+                  id="subject"
+                  placeholder="e.g. URGENT: You've Won $1,000,000!"
+                />
+              </div>
+
+              <div class="field">
+                <label for="body">
+                  Body
+                  <span class="counter" id="charCounter">0 chars</span>
+                </label>
+                <textarea
+                  id="body"
+                  rows="6"
+                  placeholder="Paste the email body content here..."
+                ></textarea>
+              </div>
+
+              <button type="submit" class="analyze-btn" id="analyzeBtn">
+                <span class="btn-icon">&#128269;</span>
+                <span class="btn-text">Analyze Email</span>
+                <span class="btn-loader hidden"></span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Tab 2: Results -->
+          <div class="tab-content hidden" id="tab-result">
+            <div id="resultArea">
+              <div class="verdict-banner" id="verdictBanner">
+                <div class="verdict-icon" id="verdictIcon">&#10003;</div>
+                <div class="verdict-info">
+                  <div class="verdict-label">Verdict</div>
+                  <div class="verdict-text" id="verdictText">Clean</div>
+                </div>
+                <div class="verdict-score">
+                  <span id="scoreDisplay">0</span><small>%</small>
+                </div>
+              </div>
+
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 200 100">
+                  <defs>
+                    <linearGradient
+                      id="gaugeGrad"
+                      x1="0%"
+                      y1="0%"
+                      x2="100%"
+                      y2="0%"
+                    >
+                      <stop offset="0%" stop-color="#22c55e" />
+                      <stop offset="50%" stop-color="#f59e0b" />
+                      <stop offset="100%" stop-color="#ef4444" />
+                    </linearGradient>
+                  </defs>
+                  <path class="gauge-track" d="M 20 90 A 80 80 0 0 1 180 90" />
+                  <path
+                    id="gaugeFill"
+                    class="gauge-fill"
+                    d="M 20 90 A 80 80 0 0 1 20 90"
+                    stroke-dasharray="251.3"
+                    stroke-dashoffset="251.3"
+                  />
+                </svg>
+                <div class="gauge-label">Spam Probability</div>
+              </div>
+
+              <div class="stats-row">
+                <div class="stat-box">
+                  <div class="stat-num" id="statWords">0</div>
+                  <div class="stat-name">Words</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num" id="statLinks">0</div>
+                  <div class="stat-name">Links</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num" id="statSubj">0</div>
+                  <div class="stat-name">Subject</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num" id="statBody">0</div>
+                  <div class="stat-name">Body</div>
+                </div>
+              </div>
+
+              <div class="findings-box">
+                <h4 class="findings-title">Detection Details</h4>
+                <ul class="findings-list" id="findingsList"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: How to Use -->
+          <div class="tab-content hidden" id="tab-howto">
+            <div class="howto-header">
+              <span class="howto-badge">User Guide</span>
+              <h3>How to Use SpamGuard</h3>
+              <p class="howto-sub">
+                Follow these simple steps to analyze any email
+              </p>
+            </div>
+
+            <div class="howto-steps">
+              <div class="step-row">
+                <div class="step-badge">1</div>
+                <div class="step-body">
+                  <h4>Paste Your Email</h4>
+                  <p>
+                    Copy your entire email and paste it into the big text box.
+                    SpamGuard will automatically extract the
+                    <strong>Subject</strong> and <strong>Body</strong> for you.
+                  </p>
+                  <div class="step-hint">
+                    Includes Subject: line, headers, and body
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-row">
+                <div class="step-badge">2</div>
+                <div class="step-body">
+                  <h4>Or Type Manually</h4>
+                  <p>
+                    Prefer to enter details yourself? Use the separate
+                    <strong>Subject</strong> and <strong>Body</strong> fields
+                    below the divider line.
+                  </p>
+                </div>
+              </div>
+
+              <div class="step-row">
+                <div class="step-badge">3</div>
+                <div class="step-body">
+                  <h4>Click Analyze</h4>
+                  <p>
+                    Hit the <strong>Analyze Email</strong> button. Our engine
+                    scans for 50+ spam keywords, suspicious patterns, excessive
+                    links, urgency tactics, and more.
+                  </p>
+                </div>
+              </div>
+
+              <div class="step-row">
+                <div class="step-badge">4</div>
+                <div class="step-body">
+                  <h4>View Results</h4>
+                  <p>
+                    The <strong>Results</strong> tab shows your spam probability
+                    score, a visual gauge, word/link stats, and a detailed list
+                    of what triggered the detection.
+                  </p>
+                  <ul class="score-legend">
+                    <li>
+                      <span class="legend-dot green"></span> 0-39% = Clean /
+                      Probably Clean
+                    </li>
+                    <li>
+                      <span class="legend-dot yellow"></span> 40-59% =
+                      Suspicious
+                    </li>
+                    <li>
+                      <span class="legend-dot red"></span> 60-100% = Likely Spam
+                      / Spam
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="step-row">
+                <div class="step-badge">5</div>
+                <div class="step-body">
+                  <h4>Try Sample Emails</h4>
+                  <p>
+                    New to SpamGuard? Scroll down and click any
+                    <strong>sample card</strong> to load a pre-made example.
+                    Great for learning how the scoring works!
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="howto-tip">
+              <div class="howto-tip-icon">&#128161;</div>
+              <div class="howto-tip-text">
+                <strong>Pro Tip:</strong> Emails with scores above
+                <strong>60%</strong> should be treated with caution. Anything
+                above <strong>80%</strong> is very likely a scam or phishing
+                attempt. Always verify the sender before clicking links!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="features-section">
+      <div class="container">
+        <h2 class="section-heading">How It Works</h2>
+        <div class="features-grid">
+          <div class="feature">
+            <div class="feature-icon">&#128221;</div>
+            <h3>Keyword Scanning</h3>
+            <p>
+              Checks against 50+ known spam keywords and phishing phrases with
+              weighted risk scores.
+            </p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">&#128301;</div>
+            <h3>Pattern Detection</h3>
+            <p>
+              Identifies suspicious patterns like credit card numbers, excessive
+              caps, links, and urgency tactics.
+            </p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">&#128202;</div>
+            <h3>Smart Scoring</h3>
+            <p>
+              Combines multiple heuristics into a single 0-100% spam probability
+              score with clear verdicts.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Samples -->
+    <section id="samples" class="samples-section">
+      <div class="container">
+        <h2 class="section-heading">Try These Samples</h2>
+        <p class="section-sub">Click any card to load it into the analyzer</p>
+        <div class="samples-grid" id="samplesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <p>SpamGuard - Professional Email Analysis. For educational use.</p>
+      </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>
